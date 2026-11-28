@@ -15,3 +15,15 @@ class RunStatus(StrEnum):
 class Decision(StrEnum):
     APPROVED = 'approved'
     REJECTED = 'rejected'
+
+
+class ChallengeStatus(StrEnum):
+    OPEN = 'open'
+    SEALING = 'sealing'
+    SEALED = 'sealed'
+
+
+class CandidateStatus(StrEnum):
+    PENDING = 'pending'
+    READY = 'ready'
+    FAILED = 'failed'

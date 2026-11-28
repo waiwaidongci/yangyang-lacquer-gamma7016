@@ -25,6 +25,17 @@ API 默认监听 `127.0.0.1:19344`。接口文档在 `/api/docs`，机器可读�
 3. `POST /api/runs` 提交 `dataset_id`、`label` 和可选的 `settings`。响应包含运行 ID 及最终状态。`GET /api/runs/{id}` 返回业务指标、表格或失败原因。
 4. 负责人调用 `POST /api/runs/{id}/review`，提交 `decision`（`approved` 或 `rejected`）和 `note`。批准后可通过 `GET /api/runs/{id}/export/{table_key}` 下载业务表。表名和字段从运行结果取得。
 
+## 换型挑战赛
+
+现用 Gamma 模型的替换通过固定留出的挑战赛裁决，规则与口径见 [BUSINESS.md](BUSINESS.md) 的“补漆估时换型挑战赛”。
+
+1. 分析员 `POST /api/challenges` 建轮，建轮即冻结时序留出批、同罐隔离名单和现用模型估时；`GET /api/challenges/{id}` 在封榜前只返回候选状态，不返回任何候选误差。
+2. 分析员用 `POST /api/challenges/{id}/candidates` 报名不同 `alpha` 的候选，评估在后台线程池进行；同轮不可重复报名同一 `alpha`。
+3. 负责人 `POST /api/challenges/{id}/seal` 封榜：已收下但未算完的候选会被等待齐再判定。判定按配漆罐整罐翻号，每种翻法取各候选最大平均改善量做 max-T 校正概率；仅改善最多且概率达标的候选获批，并列或无人达标则照旧。超时或无就绪候选会回到开放状态，重试不更换候选或留出样本。
+4. 封榜后任意登录用户可 `GET /api/challenges/{id}/export/champion` 下载裁决 CSV；读者角色只能查看已封榜轮次。
+
+后端测试位于 `backend/tests`，在 `backend` 目录执行 `python -m pytest` 即可运行领域翻号判定与完整接口流程测试。
+
 ## 代码与配置
 
 - `backend/src/domain` 实现数据规范、模拟样本和业务算法。
